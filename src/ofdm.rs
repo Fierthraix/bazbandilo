@@ -70,7 +70,6 @@ pub fn rx_ofdm_signal<I: Iterator<Item = Complex<f64>>>(
     pilots: usize,
 ) -> impl Iterator<Item = Complex<f64>> {
     let num_data_subcarriers = subcarriers - pilots;
-    let cp_len = subcarriers / 4;
 
     let data_subcarriers: Vec<usize> = get_data_subcarriers(subcarriers, pilots);
 
@@ -109,22 +108,22 @@ mod tests {
     fn test_qpsk_ofdm() {
         let subcarriers = 64;
         let pilots = 12;
-        // let pilots = 0;
-        let num_bits = 103; // 64 - 12; //2080;
+        let num_bits = 103;
         let data_bits: Vec<Bit> = random_bits(num_bits);
 
-        let tx_sig: Vec<Complex<f64>> = tx_ofdm_signal(
-            tx_qpsk_signal(data_bits.iter().cloned()),
-            subcarriers,
-            pilots,
-        )
-        .collect();
+        // QPSK consumes pairs. Pad the odd payload before modulation so its
+        // last bit is transmitted instead of being replaced by FFT padding.
+        let framed_bits = data_bits.iter().copied().chain([false]);
+        let tx_sig: Vec<Complex<f64>> =
+            tx_ofdm_signal(tx_qpsk_signal(framed_bits), subcarriers, pilots).collect();
 
-        let rx_bits: Vec<Bit> =
-            rx_qpsk_signal(rx_ofdm_signal(tx_sig.iter().cloned(), subcarriers, pilots)).collect();
+        // Check the framed payload, excluding any trailing OFDM block padding.
+        let rx_bits: Vec<Bit> = rx_qpsk_signal(rx_ofdm_signal(tx_sig.into_iter(), subcarriers, pilots))
+            .take(num_bits + 1)
+            .collect();
 
-        // assert_eq!(data_bits.len(), rx_bits.len());
-        // assert_eq!(data_bits, rx_bits);
-        assert_eq!(data_bits[..num_bits], rx_bits[..num_bits]);
+        assert_eq!(rx_bits.len(), num_bits + 1);
+        assert_eq!(data_bits, rx_bits[..num_bits]);
+        assert!(!rx_bits[num_bits]);
     }
 }

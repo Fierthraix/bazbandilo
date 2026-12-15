@@ -29,7 +29,7 @@ fn py_version() -> PyResult<()> {
     let rx_dat: Vec<Bit> =
         rx_qpsk_signal(rx_ofdm_signal(tx_sig.iter().cloned(), scs, pilots)).collect();
 
-    Python::with_gil(|py| {
+    Python::attach(|py| {
         let pathlib = py.import("pathlib")?;
         let importlib = py.import("importlib")?;
         let plt = py.import("matplotlib.pyplot")?;

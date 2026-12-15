@@ -27,7 +27,7 @@ fn p_values() -> PyResult<()> {
 
     let tx_bpsk: Vec<Complex<f64>> = tx_bpsk_signal(data.iter().cloned()).collect();
 
-    Python::with_gil(|py| {
+    Python::attach(|py| {
         let scipy = py.import("scipy")?;
         let matplotlib = py.import("matplotlib")?;
         let plt = py.import("matplotlib.pyplot")?;

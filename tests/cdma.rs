@@ -83,7 +83,7 @@ fn python_plotz() -> PyResult<()> {
 
     let t_step: f64 = 1f64 / (samp_rate as f64);
 
-    Python::with_gil(|py| {
+    Python::attach(|py| {
         let plt = py.import("matplotlib.pyplot")?;
         let np = py.import("numpy")?;
         let locals = [("np", np), ("plt", plt)].into_py_dict(py)?;
@@ -100,7 +100,7 @@ fn python_plotz() -> PyResult<()> {
         )?;
         locals.set_item("x", x)?;
 
-        let (fig, axes): (PyObject, PyObject) = py
+        let (fig, axes): (Bound<'_, PyAny>, Bound<'_, PyAny>) = py
             .eval(
                 &CString::new("plt.subplots(4)").unwrap(),
                 None,

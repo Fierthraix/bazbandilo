@@ -1,10 +1,9 @@
 use crate::{fftshift, hamming_window_complex};
 use std::f64::consts::PI;
 
-use ndrustfft::Zero;
 use num_complex::Complex;
 use numpy::ndarray::{Array1, Array2, ArrayView1};
-use rustfft::FftPlanner;
+use rustfft::{FftPlanner, num_traits::Zero};
 
 #[inline]
 pub fn ssca_base(s: &[Complex<f64>], n: usize, np: usize) -> Array2<Complex<f64>> {

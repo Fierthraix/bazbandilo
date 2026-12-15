@@ -6,6 +6,13 @@ A chaotic communications simulator in Rust, with Python-based analysis and plott
 
 - API docs: <https://docs.rs/bazbandilo/latest/bazbandilo/>
 
+## Updating Rust callers to 2.0
+
+The Rust functions that accept a Python interpreter or return a NumPy array
+now use `pyo3` and `numpy` 0.30. Use matching versions of both crates in
+downstream code and call `Python::attach` in place of `Python::with_gil`.
+The Python package names and function names are unchanged.
+
 ## Tooling In Use (Current)
 
 The active workflow is based on:

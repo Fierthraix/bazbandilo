@@ -5,7 +5,7 @@ use num_complex::Complex;
 use numpy::ndarray::Axis;
 use numpy::{IntoPyArray, PyArray1, PyArray2, PyReadonlyArray2};
 use pyo3::prelude::*;
-use rand::Rng;
+use rand::RngExt;
 use rand_distr::{Distribution, Normal};
 
 pub mod barker;

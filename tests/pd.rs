@@ -3,9 +3,8 @@ use std::ffi::CString;
 use bazbandilo::{linspace, ssca::ssca_mapped, undb};
 
 use lazy_static::lazy_static;
-use ndarray::s;
 use num_complex::Complex;
-use numpy::ndarray::{Array2, Axis};
+use numpy::ndarray::{Array2, Axis, s};
 use pyo3::prelude::*;
 use pyo3::types::IntoPyDict;
 use serde::{Deserialize, Serialize};
@@ -131,7 +130,7 @@ fn energy_detect(signal: &[Complex<f64>]) -> f64 {
 }
 
 fn normal_detect(signal: &[Complex<f64>]) -> f64 {
-    Python::with_gil(|py| {
+    Python::attach(|py| {
         let normtest: Py<PyAny> = PyModule::from_code(
             py,
             &CString::new(

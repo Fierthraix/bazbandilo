@@ -307,7 +307,7 @@ fn main() {
         ("16QAM", bers!(|snr| ber_qam(snr, 16), snrs)),
     ];
 
-    Python::with_gil(|py| {
+    Python::attach(|py| {
         let matplotlib = py.import("matplotlib").unwrap();
         let plt = py.import("matplotlib.pyplot").unwrap();
         let locals = [("matplotlib", matplotlib), ("plt", plt)]
@@ -317,7 +317,7 @@ fn main() {
         locals.set_item("snrs", &snrs).unwrap();
         locals.set_item("snrs_db", &snrs_db).unwrap();
 
-        let (fig, axes): (PyObject, PyObject) = py
+        let (fig, axes): (Bound<'_, PyAny>, Bound<'_, PyAny>) = py
             .eval(
                 &CString::new("plt.subplots(1)").unwrap(),
                 None,

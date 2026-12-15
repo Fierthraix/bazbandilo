@@ -1,9 +1,8 @@
 use crate::{fftshift, hamming_window_complex, iter::Iter};
 
-use ndrustfft::Zero;
 use num_complex::Complex;
 use numpy::ndarray::{range, s, Array1, Array2};
-use rustfft::FftPlanner;
+use rustfft::{FftPlanner, num_traits::Zero};
 
 #[inline]
 pub fn fam(s: &[Complex<f64>], n: usize, np: usize) -> Array2<Complex<f64>> {

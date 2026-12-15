@@ -57,14 +57,12 @@ macro_rules! init_matplotlib {
 
 macro_rules! plot {
     ($x:expr, $y:expr, $name:expr) => {
-        Python::with_gil(|py| {
+        Python::attach(|py| {
             let locals = init_matplotlib!(py);
 
             locals.set_item("x", &$x).unwrap();
             locals.set_item("y", &$y).unwrap();
-            // let fig_axes: (&PyObject, &PyObject) = py
-            let (fig, axes): (PyObject, PyObject) = py
-                // let fig_axes: PyObject = py
+            let (fig, axes): (Bound<'_, PyAny>, Bound<'_, PyAny>) = py
                 .eval(
                     &CString::new("plt.subplots(1)").unwrap(),
                     None,
@@ -89,13 +87,13 @@ macro_rules! plot {
         plot!($x, $y1, $y2, false, $name)
     };
     ($x:expr, $y1:expr, $y2:expr, $log:expr, $name:expr) => {
-        Python::with_gil(|py| {
+        Python::attach(|py| {
             let locals = init_matplotlib!(py);
 
             locals.set_item("x", &$x).unwrap();
             locals.set_item("y1", &$y1).unwrap();
             locals.set_item("y2", &$y2).unwrap();
-            let (fig, axes): (PyObject, PyObject) = py
+            let (fig, axes): (Bound<'_, PyAny>, Bound<'_, PyAny>) = py
                 .eval(
                     &CString::new("plt.subplots(1)").unwrap(),
                     None,
@@ -137,28 +135,28 @@ macro_rules! ber_plot {
         plot!($x, $y1, $y2, true, $name)
     };
     ($x:expr, $y:expr, $name:expr) => {
-        Python::with_gil(|py| {
+        Python::attach(|py| {
             let locals = init_matplotlib!(py);
 
             locals.set_item("x", &$x).unwrap();
             locals.set_item("y", &$y).unwrap();
-            let (fig, axes): (&PyAny, &PyAny) = py
-                .eval_bound("plt.subplots(1)", None, Some(&locals))
+            let (fig, axes): (Bound<'_, PyAny>, Bound<'_, PyAny>) = py
+                .eval(c"plt.subplots(1)", None, Some(&locals))
                 .unwrap()
                 .extract()
                 .unwrap();
             locals.set_item("fig", fig).unwrap();
             locals.set_item("axes", axes).unwrap();
-            py.eval_bound("fig.set_size_inches(16, 9)", None, Some(&locals))
+            py.eval(c"fig.set_size_inches(16, 9)", None, Some(&locals))
                 .unwrap();
-            py.eval_bound("axes.set_yscale('log')", None, Some(&locals))
+            py.eval(c"axes.set_yscale('log')", None, Some(&locals))
                 .unwrap();
             for line in [
-                c!("axes.plot(x, y)"),
-                c!(format!("fig.savefig('{}')", $name)),
-                c!("plt.close('all')"),
+                CString::new("axes.plot(x, y)").unwrap(),
+                CString::new(format!("fig.savefig('{}')", $name)).unwrap(),
+                CString::new("plt.close('all')").unwrap(),
             ] {
-                py.eval_bound(line, None, Some(&locals)).unwrap();
+                py.eval(&line, None, Some(&locals)).unwrap();
             }
         })
     };
@@ -166,12 +164,12 @@ macro_rules! ber_plot {
 
 macro_rules! dot_plot {
     ($i:expr, $q:expr, $name:expr) => {
-        Python::with_gil(|py| {
+        Python::attach(|py| {
             let locals = init_matplotlib!(py);
 
             locals.set_item("i", &$i).unwrap();
             locals.set_item("q", &$q).unwrap();
-            let (fig, axes): (PyObject, PyObject) = py
+            let (fig, axes): (Bound<'_, PyAny>, Bound<'_, PyAny>) = py
                 .eval(
                     &CString::new("plt.subplots(1)").unwrap(),
                     None,
@@ -220,7 +218,7 @@ macro_rules! error {
 }
 
 pub fn fit_erfc(x: &[f64], y: &[f64]) -> (f64, f64, f64, f64) {
-    Python::with_gil(|py| {
+    Python::attach(|py| {
         let scipy = PyModule::import(py, "scipy")?;
         let locals = [("scipy", scipy)].into_py_dict(py)?;
 
